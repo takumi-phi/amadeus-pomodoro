@@ -1,0 +1,96 @@
+/* Amadeus Pomodoro 固有の分。共通の配色・起動演出は style.css（Amadeus の複製） */
+:root{--rest:#7fb3a6}                      /* 休憩の色（Amadeus System の「適合」と同じ） */
+*{min-width:0}
+main{max-width:1080px}
+.gear,.search input,input:not([type=checkbox]),select{min-height:44px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin:28px 0 8px;border-top:1px solid var(--line);padding-top:16px}
+.small{font-size:13px}.error{color:var(--accent-hi)}.today{margin:0;color:var(--muted)}
+.back{display:inline-flex;align-items:center;min-height:44px}
+button:disabled{opacity:.4;cursor:default}
+
+/* ---- タイマー ---- */
+.focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:start}
+.clockside{position:sticky;top:88px;text-align:center}
+.taskside h2{margin-top:0;border:0;padding-top:8px}
+.dial{--c:var(--accent-hi);position:relative;aspect-ratio:1;width:min(100%,420px,calc(100dvh - 290px));min-width:210px;margin:auto;container-type:inline-size}
+.dial.rest{--c:var(--rest)}
+.dial svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none}
+.dial .tick{stroke:#34343c;stroke-width:5;stroke-dasharray:.7 4.3}
+.dial .track{stroke:var(--line);stroke-width:3}
+.dial .prog{stroke:var(--c);stroke-width:3;stroke-dasharray:1000;transition:stroke-dashoffset .4s linear}
+.dial .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14%}
+.dial .lbl{font-size:12px;letter-spacing:.4em;margin-right:-.4em;color:var(--c)}
+.dial .time{font-size:25cqi;font-weight:200;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dial .time.long{font-size:20cqi}
+.dial .on{font-size:14px;line-height:1.4;max-width:100%;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.dial.paused .time{color:var(--muted)}
+.dial.flare svg{animation:flare 1.2s ease-out}
+@keyframes flare{0%{filter:drop-shadow(0 0 18px var(--c))}100%{filter:none}}
+/* 組の進み：起動演出と同じ信号線と結節点 */
+.nodes{list-style:none;display:flex;justify-content:center;align-items:center;margin:14px 0;padding:0}
+.nodes li{display:flex;align-items:center}
+.nodes li+li::before{content:"";width:26px;height:1px;background:var(--line)}
+.nodes i{width:9px;height:9px;border-radius:50%;border:1px solid var(--muted)}
+.nodes .done i{background:var(--accent-hi);border-color:var(--accent-hi)}
+.nodes .done+.done::before,.nodes .done+.now::before{background:var(--accent)}
+.nodes .now i{border-color:var(--accent-hi);box-shadow:0 0 0 3px var(--soft)}
+.nodes .rest i{width:11px;height:11px;border-radius:0;border-color:var(--muted)}
+.nodes .rest.now i{border-color:var(--rest);background:var(--rest);box-shadow:none}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctl .primary{min-width:140px;letter-spacing:.2em}
+.goal{margin:12px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+
+.tasks{list-style:none;padding:0;margin:0}
+.tasks li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.tasks button{background:none;border:0;border-radius:4px}
+.tasks .chk1{width:44px;padding:0;flex:none;display:grid;place-items:center}
+.tasks .chk1::before{content:"";width:18px;height:18px;border:1px solid var(--muted);border-radius:3px}
+.tasks .done .chk1::before{background:var(--accent);border-color:var(--accent)}
+.tasks .pick{flex:1;text-align:left;padding:10px 8px;overflow-wrap:anywhere}
+.tasks .pick small{display:block;color:var(--muted);font-size:13px}
+.tasks .n{align-self:center;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.tasks a{display:grid;place-items:center;min-width:52px;font-size:13px;color:var(--muted);text-decoration:none}
+.tasks .sel{background:var(--soft)}
+.tasks .sel .n{color:var(--accent-hi)}
+.tasks .pick:disabled{opacity:1}
+.branches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tasks .done .pick{color:var(--muted);text-decoration:line-through}
+.tasks .none{padding:12px 0;color:var(--muted)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.add input{grid-column:1/-1}
+
+/* ---- 記録・集計 ---- */
+.day{border-top:1px solid var(--line);padding:12px 0}
+.day h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:12px}
+.day h3 span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.day a{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;padding:10px 0;min-height:44px;color:var(--fg);text-decoration:none;font-size:14px}
+.day a .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.day a b{font-weight:600;overflow-wrap:anywhere}.day a small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.day a .cut{color:var(--muted)}
+.weeknav{align-items:center;flex-wrap:nowrap}.weeknav .wk{flex:1;text-align:center}
+.big{font-size:40px;font-weight:200;line-height:1.1;margin:24px 0 4px}
+.bars{list-style:none;padding:0;margin:16px 0}
+.bars li{display:grid;grid-template-columns:96px minmax(0,1fr) 132px;gap:12px;align-items:center;min-height:32px;font-size:14px}
+.bars li>:first-child{overflow-wrap:anywhere}
+.bars .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bars .b{display:block;height:10px;width:var(--w);background:var(--accent-hi);border-radius:0 3px 3px 0}
+.plan{border:1px solid var(--accent);background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:10px}.plan p{margin:0}.plan .actions{margin-top:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-weight:400;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+dialog{max-width:min(420px,calc(100vw - 32px));background:var(--panel);color:var(--fg);border:1px solid var(--accent);border-radius:10px;padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}dialog p{margin:0;white-space:pre-line;overflow-wrap:anywhere}dialog .actions{margin-top:16px}
+
+@media (max-width:760px){
+  .focus{grid-template-columns:minmax(0,1fr)}
+  .clockside{position:static}
+  .taskside h2{border-top:1px solid var(--line);padding-top:16px}
+  .branches{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .bar{gap:8px}.brand{letter-spacing:.2em}
+  .bars li{grid-template-columns:88px minmax(0,1fr) 112px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){.dial .prog{transition:none}.dial.flare svg{animation:none}}

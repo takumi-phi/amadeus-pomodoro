@@ -1,0 +1,12 @@
+# Amadeus Pomodoro 開発メモ（エージェント向け）
+
+- Amadeus の姉妹版。ビルドなし・外部ライブラリなし。外へ通信しない（CSP を緩めない）。
+- 時間は `js/timer.js` の純粋関数だけで進める。残りを1秒ずつ引かない。状態を変えるときは `app.js` の `change()` を通す（保存済みの状態から順に処理し、別のタブと食い違わせない）。
+- 集中の記録のIDは開始時刻から作る。二重記録を防ぐためなので uuid に変えない。
+- CSV の列は Life Log・Tempo と同じ。課題名とメモを入れない。
+- `css/style.css` は Amadeus の複製。固有の分は `css/pomodoro.css` に書く。
+- `confirm()` を使わず `ask()` を使う（Artifact で動かないため）。設定の画面名は `#config`（`#settings` は Artifact で予約済み）。
+- データの形を変えたら `js/schema.js` の `SCHEMA` と `migrate()`、README を更新する。
+- JSファイルを足したら `sw.js` の `FILES` に足し、`CACHE` の番号を上げる。ほかのアプリの写しを消さない。
+- 記録・バックアップ・CSV、個人や職場の情報をコミットしない。
+- 変更したら `npm test` を通す。入力欄16px以上・ボタン44px以上・横はみ出しなしを保つ。

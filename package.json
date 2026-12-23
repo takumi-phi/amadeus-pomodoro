@@ -1,0 +1,12 @@
+{
+  "name": "amadeus-pomodoro",
+  "private": true,
+  "description": "Amadeus Pomodoro｜集中の時計。ビルドなしで動く。このファイルは試験用の依存だけを記す。",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node tests/all.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

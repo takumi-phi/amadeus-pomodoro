@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amadeus Pomodoro</title>
+<meta name="claude:search" content="Amadeus Pomodoro is a black and crimson Pomodoro focus timer with a large circular dial. It runs 25 minute focus rounds with short and long breaks, tracks tasks against estimated rounds, and keeps a daily log and weekly review. Data stays in the browser, with JSON backup and CSV export.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Pomodoro">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pomodoro.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="splash" class="splash" hidden aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="mark" viewBox="0 0 240 80" aria-hidden="true">
+      <path class="ln alt" pathLength="1" d="M4 8 H40 L96 40" />
+      <path class="ln alt" pathLength="1" d="M4 72 H40 L96 40" />
+      <path class="ln main" pathLength="1" d="M4 40 H96" />
+      <path class="ln out" pathLength="1" d="M96 40 H236" />
+      <circle class="node" cx="96" cy="40" r="3.2" />
+      <rect class="corner" x="170" y="36" width="8" height="8" />
+      <path class="corner" d="M120 22 V16 H128 M228 22 V16 H220 M120 58 V64 H128 M228 58 V64 H220" />
+    </svg>
+    <div class="logo">AMADEUS</div>
+    <div class="sub">POMODORO SYSTEM</div>
+  </div>
+</div>
+
+<header class="bar">
+  <a href="#" class="brand" id="home" aria-label="タイマーの画面へ">AMADEUS</a>
+  <span class="status" id="status" role="status" aria-live="polite"></span>
+  <a href="#menu" class="gear" aria-label="メニュー" id="menuLink">MENU</a>
+  <a href="#config" class="gear" aria-label="設定" id="configLink">SET</a>
+</header>
+<div id="alert" class="alert" role="alert" hidden></div>
+
+<main>
+  <section class="screen focus" data-screen="focus" hidden>
+    <h1 class="vh">タイマー</h1>
+    <div class="clockside">
+      <div class="dial" id="dial">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="tick" cx="100" cy="100" r="95" pathLength="300" />
+          <circle class="track" cx="100" cy="100" r="86" />
+          <circle class="prog" id="ring" cx="100" cy="100" r="86" pathLength="1000" />
+        </svg>
+        <div class="inner">
+          <span class="lbl" id="phase">FOCUS</span>
+          <span class="time" id="time" role="timer" aria-live="off">25:00</span>
+          <span class="on" id="onTask"></span>
+        </div>
+      </div>
+      <ol class="nodes" id="nodes"></ol>
+      <div class="ctl">
+        <button id="go" class="primary">START</button>
+        <button id="plus" hidden>+5分</button>
+        <button id="stop" hidden>中断</button>
+      </div>
+      <p class="goal" id="goal"></p>
+    </div>
+    <div class="taskside">
+      <h2>TASKS</h2>
+      <ul class="tasks" id="tasks"></ul>
+      <form class="add" id="add">
+        <input id="taskNew" placeholder="課題を足す" aria-label="新しい課題" enterkeyhint="done" autocomplete="off">
+        <select id="taskAct" aria-label="活動"></select>
+        <select id="taskEst" aria-label="見積もり（ポモドーロ数）"></select>
+        <button>追加</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="menu" hidden>
+    <p class="today" id="today"></p>
+    <p class="lead">SELECT A BRANCH</p>
+    <nav class="branches" id="branches" aria-label="メニュー">
+      <button class="branch" data-to="log"><b>LOG</b><span>日ごとの集中の記録</span></button>
+      <button class="branch" data-to="review"><b>REVIEW</b><span>週の集計</span></button>
+      <button class="branch" data-to="export"><b>EXPORT</b><span>書き出しと復元</span></button>
+    </nav>
+  </section>
+
+  <section class="screen" data-screen="task" hidden>
+    <p><a href="#" class="back">← タイマーに戻る</a></p>
+    <h1>TASK</h1>
+    <label for="tName">課題</label><input id="tName" autocomplete="off">
+    <label for="tAct">活動</label><select id="tAct"></select>
+    <label for="tEst">見積もり</label><select id="tEst"></select>
+    <p class="error" id="tErr" role="alert" hidden></p>
+    <p class="actions"><button id="tSave" class="primary">保存</button><button id="tDel" class="danger">この課題を削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="session" hidden>
+    <p><a href="#log" class="back">← LOG に戻る</a></p>
+    <h1>SESSION</h1>
+    <p id="sInfo" class="muted"></p>
+    <label for="sName">課題</label><input id="sName" autocomplete="off">
+    <label for="sAct">活動</label><select id="sAct"></select>
+    <label for="sNote">メモ</label><textarea id="sNote" rows="3" placeholder="進んだこと、次にすること"></textarea>
+    <p class="actions"><button id="sSave" class="primary">保存</button><button id="sDel" class="danger">この記録を削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="log" hidden>
+    <h1>LOG</h1>
+    <div id="days"></div>
+    <p class="actions"><button id="more">さらに前へ</button></p>
+  </section>
+
+  <section class="screen" data-screen="review" hidden>
+    <h1>REVIEW</h1>
+    <div class="row weeknav">
+      <button id="wkPrev" aria-label="前の週">←</button><span id="wkLabel" class="wk"></span><button id="wkNext" aria-label="次の週">→</button>
+    </div>
+    <p class="big" id="wkBig"></p>
+    <p class="muted" id="wkInfo"></p>
+    <ul class="bars" id="wkDays"></ul>
+    <h2>活動の合計</h2>
+    <ul class="bars" id="wkActs"></ul>
+    <p class="actions"><button id="wkCSV">この週のCSV</button></p>
+  </section>
+
+  <section class="screen" data-screen="export" hidden>
+    <h1>EXPORT</h1>
+    <p id="backupState" class="muted"></p>
+    <p class="actions"><button id="json" class="primary">JSONバックアップ</button><button id="csvAll">全期間のCSV</button></p>
+    <p class="muted small">CSVは Amadeus Life Log の DIGEST「TEMPO の CSV を取り込む」で読み込める。課題名とメモはCSVに入らない。</p>
+    <h2>復元</h2>
+    <label for="restoreFile">JSONから復元</label>
+    <input type="file" id="restoreFile" accept="application/json,.json">
+    <div id="restorePlan" class="plan" hidden>
+      <p id="restoreMsg"></p>
+      <p class="actions"><button id="restoreGo" class="primary">取り込む</button><button id="restoreCancel">やめる</button></p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="config" hidden>
+    <h1>SETTINGS</h1>
+    <h2>時間</h2>
+    <div class="fields" id="nums"></div>
+    <h2>進み方</h2>
+    <label class="chk"><input type="checkbox" data-k="autoBreak">集中が終わったら休憩を自動で始める</label>
+    <label class="chk"><input type="checkbox" data-k="autoFocus">休憩が終わったら集中を自動で始める</label>
+    <p class="muted small">集中の自動開始は、画面が動いているときだけ。離席やスリープの間は始めない。</p>
+    <h2>知らせ方</h2>
+    <label class="chk"><input type="checkbox" data-k="sound">終わりを音で知らせる</label>
+    <label class="chk"><input type="checkbox" data-k="awake">計測中は画面を消さない</label>
+    <label class="chk"><input type="checkbox" data-k="notify">別の画面を見ているときに通知を出す</label>
+    <p class="muted small" id="notifyInfo"></p>
+    <p class="actions"><button id="test">音を試す</button></p>
+    <p class="muted small">iPhoneでは画面を消すと音が鳴らない。時間は終了時刻から計算するので、開き直せば正しく進んでいる。</p>
+    <h2>活動</h2>
+    <label for="acts">活動の名前（1行に1つ。先頭が既定）</label>
+    <textarea id="acts" rows="6"></textarea>
+    <p class="muted small">Life Log の活動名とそろえておくと、CSVを取り込んだときに同じ活動に入る。</p>
+    <h2>保存</h2>
+    <dl class="kv"><dt>保存場所</dt><dd id="setStorage"></dd><dt>永続化</dt><dd id="setPersist"></dd><dt>版</dt><dd id="setVer"></dd></dl>
+    <p class="muted small">記録はこの端末のブラウザの中だけに置き、外へは送らない。</p>
+  </section>
+</main>
+
+<dialog id="ask" aria-labelledby="askMsg"><p id="askMsg"></p><p class="actions"><button id="askYes" class="primary">削除</button><button id="askNo">やめる</button></p></dialog>
+</body>
+</html>
