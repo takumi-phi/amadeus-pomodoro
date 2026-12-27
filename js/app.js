@@ -124,7 +124,7 @@ const NAME = {focus: 'FOCUS', short: 'BREAK', long: 'LONG BREAK'};
 // 残り時間だけを描く（1秒に1回）
 function paint() {
   const ms = T.left(st, Date.now(), cfg), full = st.run === 'idle' ? T.durOf(st.phase, cfg) : st.dur, text = fmtLeft(ms);
-  if ($('time').textContent !== text) $('time').textContent = text;
+  Nixie.fill($('time'), text);
   $('time').classList.toggle('long', text.length > 5);
   $('ring').style.strokeDashoffset = String(Math.round(1000 * (1 - ms / full)));
   $('phase').textContent = st.run === 'pause' ? 'PAUSED' : NAME[st.phase];

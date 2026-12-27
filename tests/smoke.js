@@ -12,6 +12,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const until = (s, v, q = p) => q.waitForFunction(([s, v]) => document.querySelector(s).textContent.includes(v), [s, v]).then(() => true, () => false);
   const all = s => p.evaluate(async s => (await import('./js/store.js')).getAll(s), s);
   await p.goto(url); await at('');
+  ok(await p.locator('#time.tubes i').count() === 5, '残り時間がニキシー管で出る');
   ok(await text('#time') === '25:00' && await text('#go') === 'START', '起動するとすぐタイマーの画面');
 
   await p.fill('#taskNew', '序論を書く'); await p.selectOption('#taskEst', '2'); await p.press('#taskNew', 'Enter');
