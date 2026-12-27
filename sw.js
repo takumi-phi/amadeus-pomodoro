@@ -1,6 +1,6 @@
 // 電波のない所でもホーム画面から開けるようにする。通信できるときは常に新しい版を取り（ネット優先）、
 // 取れないときだけ前回の写しを使う。アプリのファイルだけを扱い、記録には触れない（記録はIndexedDB）。
-const CACHE = 'amadeus-pomodoro-v6';
+const CACHE = 'amadeus-pomodoro-v7';
 const FILES = ['./', 'index.html', 'css/style.css', 'css/math.css', 'css/nixie.css', 'css/pomodoro.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/backup.js', 'js/config.js', 'js/merge.js', 'js/schema.js', 'js/signal.js', 'js/store.js', 'js/ticker.js', 'js/katex.min.js', 'js/math.js', 'js/nixie.js', 'js/theme.js', 'js/time.js', 'js/timer.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
